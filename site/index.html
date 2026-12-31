@@ -103,8 +103,10 @@ input,textarea{cursor:text}
 /* menu flutuante: cápsula solta do topo, com a página passando por trás */
 body{display:flow-root}
 header{transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}header.some:not(:has(:focus-visible)){transform:translateY(calc(-100% - var(--t) - 24px));visibility:hidden}
-header{--h:68px;--t:16px;position:sticky;top:var(--t);z-index:20;width:min(1112px,calc(100% - 32px));height:var(--h);margin:var(--t) auto calc(-1*(var(--h) + var(--t)));border-radius:100px;background:rgba(27,28,32,.84);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -16px rgba(0,0,0,.7)}
-.claro header{background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px rgba(0,0,0,.09),0 18px 40px -18px rgba(0,0,0,.35)}
+header{--h:68px;--t:16px;position:sticky;top:var(--t);z-index:20;width:min(1112px,calc(100% - 32px));height:var(--h);margin:var(--t) auto calc(-1*(var(--h) + var(--t)));border-radius:100px}
+/* o vidro fica numa camada própria para o menu lateral poder ocupar a tela toda */
+header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(27,28,32,.84);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -16px rgba(0,0,0,.7)}
+.claro header::before{background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px rgba(0,0,0,.09),0 18px 40px -18px rgba(0,0,0,.35)}
 #barra{position:absolute;left:34px;right:34px;bottom:0;height:2px;border-radius:2px;background:var(--red);transform:scaleX(0);transform-origin:0 0}
 header .w{display:flex;align-items:center;gap:20px;height:100%;max-width:none;padding-inline:14px 11px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
@@ -115,14 +117,17 @@ header nav a{padding:11px 13px;font-size:15.5px;font-weight:500;color:var(--ink-
 #abre{display:none;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:none;color:var(--ink);place-items:center;cursor:pointer}#abre:hover{background:var(--soft)}
 #abre path{transition:transform .25s,opacity .2s;transform-origin:12px 12px}[aria-expanded=true] .l1{transform:translateY(5px) rotate(45deg)}[aria-expanded=true] .l2{opacity:0}[aria-expanded=true] .l3{transform:translateY(-5px) rotate(-45deg)}
 @media(max-width:820px){header{--h:60px;--t:10px;width:calc(100% - 20px)}header .w{gap:4px;padding-inline:10px 8px}#abre{display:grid}
-header nav{position:absolute;left:0;right:0;top:calc(100% + 8px);flex-direction:column;gap:0;padding:8px 22px;border-radius:26px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line),0 24px 40px -16px rgba(0,0,0,.7);visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s,visibility .2s}
-header nav.on{visibility:visible;opacity:1;transform:none}header nav a{padding:15px 4px;font-size:18px;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line)}header nav a:last-child{border:0}}
+/* menu lateral: entra pela direita, com o resto da página escurecido */
+header::after{content:"";position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.62);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.menu-on header::after{opacity:1;visibility:visible}.menu-on{overflow:hidden}
+#abre{position:relative;z-index:3}
+header nav{position:fixed;inset:0 0 0 auto;z-index:2;width:min(320px,84vw);flex-direction:column;gap:0;padding:88px 26px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;outline:0;background:var(--bg);border-left:1px solid var(--line);box-shadow:-24px 0 60px -20px rgba(0,0,0,.7);visibility:hidden;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s}
+header nav.on{visibility:visible;transform:none;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s}header nav a{padding:17px 4px;font-size:19px;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line)}header nav a:hover{background:none}header nav .so-cel{margin-top:26px;padding:15px;border:0;border-radius:100px;background:var(--red);color:#fff;font-weight:600;font-size:17px;text-align:center}header nav .so-cel:hover{background:var(--red-d);color:#fff}}
 @media(min-width:821px){.so-cel{display:none}}
 @media(max-width:380px){header .btn{padding-inline:15px}}
 </style>
 <header><div class="w">
   <a class="logo" href="#topo" aria-label="Maximuz AI, início"><i><svg width="25" height="25"><use href="#mx"/></svg></i>Maximuz AI</a>
-  <nav id="menu" aria-label="Principal"><a href="#solucoes">O que fazemos</a><a href="#como">Como funciona</a><a href="#duvidas">Dúvidas</a><a class="so-cel" href="#contato">Contato</a></nav>
+  <nav id="menu" aria-label="Principal" tabindex="-1"><a href="#solucoes">O que fazemos</a><a href="#como">Como funciona</a><a href="#duvidas">Dúvidas</a><a class="so-cel" href="#contato">Entre em contato</a></nav>
   <button id="tema" type="button" aria-label="Alternar tema claro e escuro"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
   <a class="btn sm" href="#contato">Entre em contato</a>
   <button id="abre" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
@@ -390,9 +395,9 @@ footer .logo{color:#fff}footer nav{display:flex;flex-wrap:wrap;gap:4px 22px}foot
   $('tema').addEventListener('click',()=>{root.classList.toggle('claro');if(calm)draw(0)});
 
   // Menu do celular: fecha ao escolher, ao tocar fora ou com Esc
-  const menu=on=>{$('menu').classList.toggle('on',on);$('abre').setAttribute('aria-expanded',on);$('abre').setAttribute('aria-label',on?'Fechar menu':'Abrir menu')},aberto=()=>$('menu').classList.contains('on');
+  const menu=on=>{$('menu').classList.toggle('on',on);$('abre').setAttribute('aria-expanded',on);$('abre').setAttribute('aria-label',on?'Fechar menu':'Abrir menu');root.classList.toggle('menu-on',on);$('conteudo').inert=document.querySelector('footer').inert=on;if(on)$('menu').focus({preventScroll:true})},aberto=()=>$('menu').classList.contains('on');
   $('abre').addEventListener('click',()=>menu(!aberto()));$('menu').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
-  document.addEventListener('click',e=>{if(aberto()&&!e.target.closest('header'))menu(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aberto()){menu(false);$('abre').focus()}});
+  document.addEventListener('click',e=>{if(aberto()&&!e.target.closest('#menu,#abre'))menu(false)});matchMedia('(min-width:821px)').addEventListener('change',e=>{if(e.matches&&aberto())menu(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aberto()){menu(false);$('abre').focus()}});
 
   // Menu some ao rolar para baixo e volta ao rolar para cima ou no topo da página
   const topoM=document.querySelector('header');let yA=scrollY;
