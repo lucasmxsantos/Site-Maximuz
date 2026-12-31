@@ -102,6 +102,7 @@ input,textarea{cursor:text}
 <style>
 /* menu flutuante: cápsula solta do topo, com a página passando por trás */
 body{display:flow-root}
+header{transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}header.some:not(:has(:focus-visible)){transform:translateY(calc(-100% - var(--t) - 24px));visibility:hidden}
 header{--h:68px;--t:16px;position:sticky;top:var(--t);z-index:20;width:min(1112px,calc(100% - 32px));height:var(--h);margin:var(--t) auto calc(-1*(var(--h) + var(--t)));border-radius:100px;background:rgba(27,28,32,.84);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -16px rgba(0,0,0,.7)}
 .claro header{background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px rgba(0,0,0,.09),0 18px 40px -18px rgba(0,0,0,.35)}
 #barra{position:absolute;left:34px;right:34px;bottom:0;height:2px;border-radius:2px;background:var(--red);transform:scaleX(0);transform-origin:0 0}
@@ -392,6 +393,11 @@ footer .logo{color:#fff}footer nav{display:flex;flex-wrap:wrap;gap:4px 22px}foot
   const menu=on=>{$('menu').classList.toggle('on',on);$('abre').setAttribute('aria-expanded',on);$('abre').setAttribute('aria-label',on?'Fechar menu':'Abrir menu')},aberto=()=>$('menu').classList.contains('on');
   $('abre').addEventListener('click',()=>menu(!aberto()));$('menu').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
   document.addEventListener('click',e=>{if(aberto()&&!e.target.closest('header'))menu(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aberto()){menu(false);$('abre').focus()}});
+
+  // Menu some ao rolar para baixo e volta ao rolar para cima ou no topo da página
+  const topoM=document.querySelector('header');let yA=scrollY;
+  addEventListener('scroll',()=>{const y=Math.max(0,Math.min(scrollY,root.scrollHeight-innerHeight)),d=y-yA;
+    if(y<90||aberto())topoM.classList.remove('some');else if(Math.abs(d)<8)return;else topoM.classList.toggle('some',d>0);yA=y},{passive:true});
 
   // Card de serviço já deixa a opção escolhida no formulário
   document.querySelectorAll('[data-need]').forEach(a=>a.addEventListener('click',()=>{$('need').value=a.dataset.need}));
